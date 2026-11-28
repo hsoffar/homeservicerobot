@@ -1,0 +1,63 @@
+<launch>
+<arg name="map_file" default="$(find my_robot)/../map/map.yaml"/>
+<arg name="initial_pose_x" default="0.0"/>
+<arg name="initial_pose_y" default="0.0"/>
+<arg name="initial_pose_a" default="0.0"/>
+
+<node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" />
+  <!-- AMCL Node -->
+  <node name="amcl" pkg="amcl" type="amcl" output="screen">
+    <param name="odom_frame_id" value="odom"/>
+    <param name="odom_model_type" value="diff-corrected"/>
+    <param name="base_frame_id" value="robot_footprint"/>
+    <param name="global_frame_id" value="map"/>
+
+    <!-- If you choose to define initial pose here -->
+    <param name="initial_pose_x" value="$(arg initial_pose_x)"/>
+    <param name="initial_pose_y" value="$(arg initial_pose_y)"/>
+    <param name="initial_pose_a" value="$(arg initial_pose_a)"/>
+
+    <!-- Overall filter -->
+    <param name="min_particles" value="100"/>
+    <param name="max_particles" value="2000"/>
+    <param name="kld_err" value="0.01"/>
+    <param name="update_min_d" value="0.05"/>
+    <param name="update_min_a" value="0.1"/>
+    <param name="resample_interval" value="1"/>
+    <param name="transform_tolerance" value="0.2"/>
+
+    <!-- Laser model: likelihood field fed by the 720-sample hokuyo -->
+    <param name="laser_model_type" value="likelihood_field"/>
+    <param name="laser_max_beams" value="60"/>
+    <param name="laser_min_range" value="0.1"/>
+    <param name="laser_max_range" value="10.0"/>
+    <param name="laser_z_hit" value="0.95"/>
+    <param name="laser_z_rand" value="0.05"/>
+    <param name="laser_sigma_hit" value="0.1"/>
+    <param name="laser_likelihood_max_dist" value="2.0"/>
+
+    <!-- Odometry model: the default alphas (0.2) are far too noisy for
+         diff-corrected, which spreads the cloud on every update -->
+    <param name="odom_alpha1" value="0.01"/>
+    <param name="odom_alpha2" value="0.01"/>
+    <param name="odom_alpha3" value="0.01"/>
+    <param name="odom_alpha4" value="0.01"/>
+  </node>
+
+  <!-- Move Base -->
+  <node name="move_base" pkg="move_base" type="move_base" respawn="false" output="screen">
+   <param name="base_global_planner" value="navfn/NavfnROS" />
+  <!-- Same local planner and move_base settings as the turtlebot amcl_demo -->
+  <param name="base_local_planner" value="dwa_local_planner/DWAPlannerROS"/>
+
+  <rosparam file="$(find my_robot)/config/costmap_common_params.yaml" command="load" ns="global_costmap" />
+  <rosparam file="$(find my_robot)/config/costmap_common_params.yaml" command="load" ns="local_costmap" />
+  <rosparam file="$(find my_robot)/config/local_costmap_params.yaml" command="load" />
+  <rosparam file="$(find my_robot)/config/global_costmap_params.yaml" command="load" />
+  <rosparam file="$(find turtlebot_navigation)/param/move_base_params.yaml" command="load" />
+  <rosparam file="$(find turtlebot_navigation)/param/dwa_local_planner_params.yaml" command="load" />
+
+
+  </node>
+
+</launch>

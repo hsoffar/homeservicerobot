@@ -7,9 +7,9 @@
 # (add_markers.sh is the course's time-based version: 5 s shown, 5 s hidden, drop-off.)
 . "$(dirname "$0")/env.sh"
 
-run_xterm "turtlebot_world" "roslaunch turtlebot_gazebo turtlebot_world.launch world_file:=$WORLD_FILE"
+run_xterm "world" "roslaunch my_robot world.launch world_file:=$WORLD_FILE"
 sleep 10
-run_xterm "amcl" "roslaunch turtlebot_gazebo amcl_demo.launch map_file:=$MAP_FILE"
+run_xterm "amcl" "roslaunch my_robot amcl.launch map_file:=$MAP_FILE"
 sleep 5
 run_xterm "rviz" "rosrun rviz rviz -d $RVIZ_CONFIG"
 sleep 5

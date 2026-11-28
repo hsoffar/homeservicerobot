@@ -136,7 +136,7 @@ int main(int argc, char** argv) {
   std::string robot_frame;
   double tolerance;
   private_node.param<std::string>("mode", mode, "demo");
-  private_node.param<std::string>("robot_frame", robot_frame, "base_footprint");
+  private_node.param<std::string>("robot_frame", robot_frame, "robot_footprint");
   private_node.param("tolerance", tolerance, 0.3);
 
   const Zone pickup = loadZone("pickup", Zone{-3.0, -2.0});
